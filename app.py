@@ -87,8 +87,8 @@ high_performers = st.sidebar.toggle("Only high performers")
 
 # st.dataframe(filtered_df)
 
-# # apply filter 
-# filtered_df = df.copy()
+# # apply filter -> This filter is not working having some issues
+# filtered_df = df
 
 # if search:
 #     filtered_df = filtered_df[
@@ -111,6 +111,8 @@ high_performers = st.sidebar.toggle("Only high performers")
 #     filtered_df = filtered_df[
 #         filtered_df['city'].isin(cities)
 #     ]
+
+# this is working filter 
 
 # apply filters
 filtered_df = df.copy()
