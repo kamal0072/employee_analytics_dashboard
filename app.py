@@ -5,7 +5,6 @@ from datetime import date
 
 st.set_page_config(
     page_title=" Simple Employee Dashboard ",
-    page_icon = """<i class="fa-solid fa-phone"></i>""",
     layout="wide"
 )
 st.title("Emplplyee Analytics Dashboard ")
@@ -13,16 +12,20 @@ st.title("Emplplyee Analytics Dashboard ")
 # load dataset
 @st.cache_data(ttl=600)
 def load_dataset():
-    return pd.read_csv("emp.csv")
+    return pd.read_csv("emp.csv", parse_dates=['joinig_date'])
+
 df = load_dataset()
 
-st.dataframe(df[:8])
+# st.dataframe(df[:8])
+
 st.success(f"Data Loaded successfully {len(df)} employees")
 
 # sidebar filters
 st.sidebar.title("Dashboard Main Filter")
 
-search = st.sidebar.text_input("Searchj employee") 
+search = st.sidebar.text_input(
+    "Search employee"
+)
 
 dept = st.sidebar.multiselect(
     "Department",
@@ -30,7 +33,7 @@ dept = st.sidebar.multiselect(
     default=sorted(df['department'].unique())
 )
 
-citie = st.sidebar.multiselect(
+cities = st.sidebar.multiselect(
     "Cities",
     sorted(df['city'].unique()),
     default=sorted(df['city'].unique())
@@ -80,6 +83,77 @@ end_date = st.sidebar.date_input(
     value=date(2026, 12, 31)
 )
 
-show_active = st.sidebar.toggle(
-    'Only hight Performers'
-)
+high_performers = st.sidebar.toggle("Only high performers")
+
+# st.dataframe(filtered_df)
+
+# # apply filter 
+# filtered_df = df.copy()
+
+# if search:
+#     filtered_df = filtered_df[
+#         filtered_df["name"].str.contains(
+#             search,
+#             case=False,
+#             na=False
+#         )
+#     ]
+
+# if dept:
+#     filtered_df = filtered_df[
+#         filtered_df['department'].isin(dept)
+#     ]
+# else:
+#     filtered_df = filtered_df.iloc[0:0]
+
+
+# if cities:
+#     filtered_df = filtered_df[
+#         filtered_df['city'].isin(cities)
+#     ]
+
+# apply filters
+filtered_df = df.copy()
+
+if search:
+    filtered_df = filtered_df[
+        filtered_df["name"].str.contains(search, case=False, na=False)
+    ]
+
+# multiselects: empty selection -> no rows (consistent for both)
+filtered_df = filtered_df[filtered_df["department"].isin(dept)]
+filtered_df = filtered_df[filtered_df["city"].isin(cities)]
+
+if gender != "All":
+    filtered_df = filtered_df[filtered_df["gender"] == gender]
+
+if status != "All":
+    # adjust the column name/values to match your CSV
+    filtered_df = filtered_df[filtered_df["status"].str.lower() == status.lower()]
+
+filtered_df = filtered_df[
+    filtered_df["salary"].between(salary_range[0], salary_range[1])
+]
+filtered_df = filtered_df[
+    filtered_df["age"].between(age_range[0], age_range[1])
+]
+
+# date filter (fix column name if yours is 'joining_date')
+filtered_df = filtered_df[
+    (filtered_df["joinig_date"].dt.date >= start_date)
+    & (filtered_df["joinig_date"].dt.date <= end_date)
+]
+
+if high_performers:
+    # adjust to your column, e.g. rating >= 4
+    filtered_df = filtered_df[filtered_df["performance"] >= 4]
+
+# display
+st.subheader(f"Showing {len(filtered_df)} of {len(df)} employees")
+
+if filtered_df.empty:
+    st.warning("No employees match the selected filters.")
+else:
+    st.dataframe(filtered_df, use_container_width=True)
+
+
