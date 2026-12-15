@@ -202,4 +202,49 @@ if emp_salary_group:
 # st.write(group_by_max)
 
 
+st.divider()
+# --------------------------------
+# 4. KPI cards
+# --------------------------------
+
+col1, col2, col3, col4 = st.columns(4)
+with col1:
+    st.metric(
+        "Total Employee",
+        f"{len(filtered_df):,f}",
+        label_visibility="visible",
+        border=True
+    )
+
+with col2 :
+    st.metric(
+        "Average Employee Salary",
+        f"{filtered_df['salary'].mean():,f}",
+        label_visibility="visible",
+        border=True
+    )
+
+
+with col3:
+    st.metric(
+        "Average Employee age",
+        f"{filtered_df['age'].mean():,f}" if f"{len(filtered_df)}" else 0,
+        label_visibility="visible",
+        border=True
+    )
+
+with col4:
+    st.metric(
+        "high Performance Employee ",
+        f"{(filtered_df['performance']>4).sum():,f}",
+        label_visibility="visible",
+        border=True
+    )
+
+
+st.divider()
+
+
+
+
 
