@@ -85,6 +85,8 @@ end_date = st.sidebar.date_input(
 
 high_performers = st.sidebar.toggle("Only high performers")
 
+
+
 # st.dataframe(filtered_df)
 
 # # apply filter -> This filter is not working having some issues
@@ -112,8 +114,8 @@ high_performers = st.sidebar.toggle("Only high performers")
 #         filtered_df['city'].isin(cities)
 #     ]
 
-# this is working filter 
 
+# this is working filter 
 # apply filters
 filtered_df = df.copy()
 
@@ -158,4 +160,30 @@ if filtered_df.empty:
 else:
     st.dataframe(filtered_df, use_container_width=True)
 
+
+# Group by on Count 
+group_by_count = st.sidebar.multiselect(
+    "Select Group by Column",
+    ['department', 'gender', 'status', 'city'],
+    default="gender"
+)
+
+if group_by_count:
+    st.write(f"Count employee on the basis of {group_by_count[0]}")
+    female_count = filtered_df.groupby(group_by_count[0]).count()
+    st.write(female_count)
+
+# Group by on Sum 
+group_by_sum = filtered_df.groupby("department")['salary'].sum().apply(lambda a : f"{a:,}").sort_values(ascending=True)
+st.write(group_by_sum)
+
+
+# minimun salary by department
+group_by_min = filtered_df.groupby("department")['salary'].min().apply(lambda a : f"{a:,}").sort_values(ascending=True)
+st.write(group_by_min)
+
+# maximum salary by department
+# Group by on Sum 
+group_by_max = filtered_df.groupby("department")['salary'].max().apply(lambda a : f"{a:,}").sort_values(ascending=True)
+st.write(group_by_max)
 
