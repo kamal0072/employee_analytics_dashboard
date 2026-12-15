@@ -162,28 +162,44 @@ else:
 
 
 # Group by on Count 
-group_by_count = st.sidebar.multiselect(
+group_by_count = st.sidebar.radio(
     "Select Group by Column",
-    ['department', 'gender', 'status', 'city'],
-    default="gender"
+    ['department', 'gender', 'status', 'city']
 )
+print(group_by_count)
+
 
 if group_by_count:
-    st.write(f"Count employee on the basis of {group_by_count[0]}")
-    female_count = filtered_df.groupby(group_by_count[0]).count()
-    st.write(female_count)
-
-# Group by on Sum 
-group_by_sum = filtered_df.groupby("department")['salary'].sum().apply(lambda a : f"{a:,}").sort_values(ascending=True)
-st.write(group_by_sum)
+    st.subheader(f"Count employee on the basis of {group_by_count[0]}")
+    female_count = filtered_df.groupby(group_by_count).count()
+    st.write(female_count['name'])
 
 
-# minimun salary by department
-group_by_min = filtered_df.groupby("department")['salary'].min().apply(lambda a : f"{a:,}").sort_values(ascending=True)
-st.write(group_by_min)
+# sidebar for salary group by
+emp_salary_group = st.sidebar.radio(
+    "Salary agg value",
+    ['sum', 'min', 'max']
+)
 
-# maximum salary by department
-# Group by on Sum 
-group_by_max = filtered_df.groupby("department")['salary'].max().apply(lambda a : f"{a:,}").sort_values(ascending=True)
-st.write(group_by_max)
+if emp_salary_group:
+    st.write(emp_salary_group)
+    # Group by on Sum 
+    group_by_sum = filtered_df.groupby("department")['salary'].sum().apply(lambda a : f"{a:,}").sort_values(ascending=True)
+    st.subheader(f"Sum of salary on the basis of department")
+    st.write(group_by_sum)
+
+
+# # minimun salary by department
+# group_by_min = filtered_df.groupby("department")['salary'].min().apply(lambda a : f"{a:,}").sort_values(ascending=True)
+# st.subheader(f"min of salary on the basis of department")
+# st.write(group_by_min)
+
+
+# # maximum salary by department
+# # Group by on Sum 
+# group_by_max = filtered_df.groupby("department")['salary'].max().apply(lambda a : f"{a:,}").sort_values(ascending=True)
+# st.subheader(f"max Salary on the basis of department")
+# st.write(group_by_max)
+
+
 
